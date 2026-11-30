@@ -187,6 +187,9 @@
 	</rule>
 
 	<rule ref="category/java/performance.xml">
+		<!-- Deprecated -->
+		<exclude name="AddEmptyString"/>
+
 		<!-- This was fixed in Java 10 -->
 		<exclude name="AvoidFileStream"/>
 
