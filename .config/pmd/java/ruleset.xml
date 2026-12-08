@@ -48,6 +48,15 @@
 	<rule ref="category/java/codestyle.xml/PrematureDeclaration"/>
 	<rule ref="category/java/codestyle.xml/UnnecessaryBlock"/>
 	<rule ref="category/java/codestyle.xml/UnnecessarySemicolon"/>
+	<rule ref="category/java/codestyle.xml/UseExplicitTypes">
+		<properties>
+			<property name="allowLiterals" value="true"/>
+			<property name="allowCtors" value="true"/>
+			<property name="allowCasts" value="true"/>
+			<property name="allowLoopVariable" value="false"/>
+			<property name="allowLongTypeNames" value="32"/>
+		</properties>
+	</rule>
 	<rule ref="category/java/codestyle.xml/VariableCanBeInlined"/>
 	<rule ref="category/java/codestyle.xml/VariableDeclarationUsageDistance"/>
 
