@@ -24,6 +24,7 @@ runs:
       mvn-server-repository-origins: github-central:https://maven.pkg.github.com
 
   - name: Publish to GitHub Packages Central
+    shell: bash
     run: ../mvnw -B deploy -P publish -DaltDeploymentRepository=github-central::https://maven.pkg.github.com/xdev-software/central -T4
     working-directory: src
     env:
@@ -42,6 +43,7 @@ runs:
       mvn-server-repository-origins: sonatype-central-portal:https://central.sonatype.com
 
   - name: Publish to Central Portal
+    shell: bash
     run: ../mvnw -B deploy -P publish,publish-sonatype-central-portal
     working-directory: src
     env:
