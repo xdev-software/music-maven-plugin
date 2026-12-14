@@ -13,9 +13,9 @@ jobs:
     steps:
     - uses: actions/checkout@v7
 
-    - parallel:
-      - &setup-jdk
-        name: Setup JDK
+    - &parallel-setup-deps-restore-only
+      parallel:
+      - name: Setup JDK
         uses: actions/setup-java@v6
         with:
           java-version: '17'
@@ -65,15 +65,12 @@ jobs:
     steps:
     - uses: actions/checkout@v7
 
-    - parallel:
-      - *setup-jdk
+    - *parallel-setup-deps-restore-only
 
-      - uses: $/.github/actions/mvn/cache-mvnw
-
-      - name: Configure Git
-        run: |
-          git config --global user.email "actions@github.com"
-          git config --global user.name "GitHub Actions"
+    - name: Configure Git
+      run: |
+        git config --global user.email "actions@github.com"
+        git config --global user.name "GitHub Actions"
 
     - name: Un-SNAP 
       run: ./mvnw -B versions:set -DremoveSnapshot -DprocessAllModules -DgenerateBackupPoms=false
@@ -129,41 +126,13 @@ jobs:
         git config --global user.name "GitHub Actions"
         git pull
 
-    - name: Setup JDK
-      uses: actions/setup-java@v6
-      with: # running setup-java overwrites the settings.xml
-        distribution: 'temurin'
-        java-version: '17'
-        server-id: github-central
-        server-password-env-var: PACKAGES_CENTRAL_TOKEN
-        mvn-server-repository-origins: github-central:https://maven.pkg.github.com
-
-    - name: Publish to GitHub Packages Central
-      run: ../mvnw -B deploy -P publish -DaltDeploymentRepository=github-central::https://maven.pkg.github.com/xdev-software/central -T4
-      working-directory: src
-      env:
+    - uses: $/.github/actions/publish/maven
+      with:
+        MAVEN_GPG_PASSPHRASE: ${{ secrets.MAVEN_GPG_PASSPHRASE }}
+        MAVEN_GPG_PRIVATE_KEY: ${{ secrets.MAVEN_GPG_PRIVATE_KEY }}
         PACKAGES_CENTRAL_TOKEN: ${{ secrets.PACKAGES_CENTRAL_TOKEN }}
-        MAVEN_GPG_PASSPHRASE: ${{ secrets.MAVEN_GPG_PASSPHRASE }}
-        MAVEN_GPG_KEY: ${{ secrets.MAVEN_GPG_PRIVATE_KEY }} # ASCII-armored secret key: gpg --armor --export-secret-keys KEY_ID
-
-    - name: Setup JDK
-      uses: actions/setup-java@v6
-      with: # running setup-java again overwrites the settings.xml
-        distribution: 'temurin'
-        java-version: '17'
-        server-id: sonatype-central-portal
-        server-username-env-var: MAVEN_CENTRAL_USERNAME
-        server-password-env-var: MAVEN_CENTRAL_TOKEN
-        mvn-server-repository-origins: sonatype-central-portal:https://central.sonatype.com
-
-    - name: Publish to Central Portal
-      run: ../mvnw -B deploy -P publish,publish-sonatype-central-portal
-      working-directory: src
-      env:
-        MAVEN_CENTRAL_USERNAME: ${{ secrets.SONATYPE_MAVEN_CENTRAL_PORTAL_USERNAME }}
-        MAVEN_CENTRAL_TOKEN: ${{ secrets.SONATYPE_MAVEN_CENTRAL_PORTAL_TOKEN }}
-        MAVEN_GPG_PASSPHRASE: ${{ secrets.MAVEN_GPG_PASSPHRASE }}
-        MAVEN_GPG_KEY: ${{ secrets.MAVEN_GPG_PRIVATE_KEY }} # ASCII-armored secret key: gpg --armor --export-secret-keys KEY_ID
+        SONATYPE_MAVEN_CENTRAL_PORTAL_USERNAME: ${{ secrets.SONATYPE_MAVEN_CENTRAL_PORTAL_USERNAME }}
+        SONATYPE_MAVEN_CENTRAL_PORTAL_TOKEN: ${{ secrets.MAVEN_GPG_PRIVATE_KEY }}
 
   build-pages:
     runs-on: ubuntu-latest
@@ -172,19 +141,7 @@ jobs:
     steps:
     - uses: actions/checkout@v7
 
-    - parallel:
-      - *setup-jdk
-
-      - uses: $/.github/actions/mvn/cache-mvnw
-
-      # Try to reuse existing cache from check-build
-      - name: Try restore Maven Cache
-        uses: actions/cache/restore@v6
-        with:
-          path: ~/.m2/repository
-          key: ${{ runner.os }}-mvn-build-${{ hashFiles('**/pom.xml') }}
-          restore-keys: |
-            ${{ runner.os }}-mvn-build-
+    - *parallel-setup-deps-restore-only
 
     - name: Init Git and pull
       run: |
@@ -259,10 +216,7 @@ jobs:
     steps:
     - uses: actions/checkout@v7
 
-    - parallel:
-      - *setup-jdk
-
-      - uses: $/.github/actions/mvn/cache-mvnw
+    - *parallel-setup-deps-restore-only
 
     - name: Init Git and pull
       run: |
