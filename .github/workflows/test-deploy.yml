@@ -10,7 +10,9 @@ jobs:
     steps:
     - uses: actions/checkout@v7
 
-    - name: Set up JDK
+    - uses: $/.github/actions/mvn/cache-mvnw
+
+    - name: Setup JDK
       uses: actions/setup-java@v6
       with: # running setup-java overwrites the settings.xml
         distribution: 'temurin'
@@ -27,7 +29,7 @@ jobs:
         MAVEN_GPG_PASSPHRASE: ${{ secrets.MAVEN_GPG_PASSPHRASE }}
         MAVEN_GPG_KEY: ${{ secrets.MAVEN_GPG_PRIVATE_KEY }} # ASCII-armored secret key: gpg --armor --export-secret-keys KEY_ID
 
-    - name: Set up JDK
+    - name: Setup JDK
       uses: actions/setup-java@v6
       with: # running setup-java again overwrites the settings.xml
         distribution: 'temurin'

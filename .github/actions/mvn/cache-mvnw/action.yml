@@ -1,0 +1,12 @@
+name: 'Cache maven wrapper and executable'
+description: 'Cache maven wrapper and executable'
+runs:
+  using: "composite"
+  steps:
+    - name: Cache
+      uses: actions/cache@v6
+      with:
+        path: |
+          ~/.m2/wrapper
+          .mvn/wrapper/maven-wrapper.jar
+        key: ${{ runner.os }}-mvnw-${{ hashFiles('.mvn/wrapper/maven-wrapper.properties') }}
